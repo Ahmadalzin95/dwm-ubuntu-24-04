@@ -215,9 +215,15 @@ if ! command -v ly >/dev/null 2>&1; then
 fi
 # Switch to Ly only if it actually installed, so a system is never left without a DM.
 if command -v ly >/dev/null 2>&1; then
-    sudo systemctl disable gdm.service 2>/dev/null || sudo systemctl disable gdm3.service 2>/dev/null || true
+
+    for dm in gdm3 gdm lightdm sddm; do
+        sudo systemctl disable --now "$dm.service" 2>/dev/null || true
+    done
+    # Mask GDM so an apt upgrade or a GNOME package can never re-enable it.
+    sudo systemctl mask gdm3.service 2>/dev/null || true
     sudo systemctl disable getty@tty2.service 2>/dev/null || true
     sudo systemctl enable ly@tty2.service
+    sudo systemctl set-default multi-user.target
 fi
 
 echo "Setup complete"
